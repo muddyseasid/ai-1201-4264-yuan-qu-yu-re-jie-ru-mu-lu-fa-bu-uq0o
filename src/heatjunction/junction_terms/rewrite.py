@@ -98,6 +98,7 @@ def decode_quantity(raw, unit):
 
 
 MEASUREMENT_FIELDS = {
+    'heat_kw': 'kW',
     'minimum_rated_kw': 'kW',
     'requested_coupling_span': 'mm',
     'tariff_ceiling': 'grade',

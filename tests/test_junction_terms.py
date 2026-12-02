@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from unittest import TestCase
 
-from heatjunction.schema import HeatDispatch, CouplingOffer, JunctionReview
+from heatjunction.schema import ContractError, HeatDispatch, CouplingOffer, JunctionReview
 from heatjunction.junction_terms import service
 from heatjunction.junction_terms import rewrite as engine
 
@@ -69,3 +69,27 @@ class TestBusinessRules(TestCase):
         service.evaluate(result, [one, two])
         self.assertEqual(result.closure_reasons['alias_cycle_stopped'], 1)
         self.assertEqual(len(result.coupling_terms), len(set(result.coupling_terms)))
+
+    def test_sentence_heat_load_conflicting_form_fails_whole_query(self):
+        # In-sentence heat load (heat_kw) that disagrees with the form value aborts the lookup.
+        clashing = incoming()
+        clashing.demand = HeatDispatch.parse(
+            dict(DATA['demand'], query='回水立管 余热 heat_kw=55kw'))
+        with self.assertRaises(ContractError) as seen:
+            service.evaluate(clashing, ROWS)
+        self.assertEqual(seen.exception.code, 'conflicting_query_measurement')
+
+    def test_matching_sentence_heat_load_keeps_query_alive(self):
+        aligned = incoming()
+        aligned.demand = HeatDispatch.parse(
+            dict(DATA['demand'], query='回水立管 余热 heat_kw=40kw'))
+        service.evaluate(aligned, ROWS)
+        self.assertEqual(aligned.demand.junction_specs['heat_kw'], 40.0)
+
+    def test_sentence_only_heat_load_populates_form_value(self):
+        request = dict(DATA['demand'], query='回水立管 余热 heat_kw=40kw',
+                       facts={name: value for name, value in DATA['demand']['facts'].items()
+                              if name != 'heat_kw'})
+        frame = JunctionReview(HeatDispatch.parse(request))
+        service.evaluate(frame, ROWS)
+        self.assertEqual(frame.demand.junction_specs['heat_kw'], 40.0)

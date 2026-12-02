@@ -26,3 +26,4 @@
 | TRAP-20 | 存在环时只保留已经确定的最短合法路径。 | `src/heatjunction/pipe_transfers/transitions.py` | `tests/test_pipe_transfers.py::TestBusinessRules::test_transfer_cycle` |
 | TRAP-36 | 封顶等于下限时计算有效余量，禁止除零。 | `src/heatjunction/commission_checks/decisions.py` | `tests/test_commission_checks.py::TestBusinessRules::test_degenerate_capacity_range` |
 | TRAP-23 | 档期结束端点不能排入新任务。 | `src/heatjunction/supply_window/decisions.py` | `tests/test_supply_window.py::TestBusinessRules::test_exclusive_end` |
+| TRAP-55 | 句内热负荷（`heat_kw`）与表单值冲突时整次查询失败，不产生部分结果。 | `src/heatjunction/junction_terms/rewrite.py` | `tests/test_junction_terms.py::TestBusinessRules::test_sentence_heat_load_conflicting_form_fails_whole_query` |
